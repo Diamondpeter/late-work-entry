@@ -10,7 +10,15 @@ EXCUSE = (
 )
 
 
+def check_gate(text):
+    # Bounty gate: one judged line, 1-140 UTF-8 characters.
+    assert "\n" not in text, "entry must be a single line"
+    assert 1 <= len(text) <= 140, f"entry is {len(text)} chars, gate is 1-140"
+    return text
+
+
 def write_entry():
+    check_gate(EXCUSE)
     # The grader reads /output/entry.txt; fall back to a local
     # output folder when running outside the sandbox.
     target_dir = "/output"
