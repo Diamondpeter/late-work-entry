@@ -14,6 +14,9 @@ def check_gate(text):
     # Bounty gate: one judged line, 1-140 UTF-8 characters.
     assert "\n" not in text, "entry must be a single line"
     assert 1 <= len(text) <= 140, f"entry is {len(text)} chars, gate is 1-140"
+    # The gate counts characters, but the file must also be valid
+    # UTF-8 — round-trip it so a bad encoding fails here, not at grading.
+    assert text.encode("utf-8").decode("utf-8") == text
     return text
 
 
@@ -33,8 +36,14 @@ def write_entry():
         os.makedirs(target_dir, exist_ok=True)
 
     path = os.path.join(target_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as fh:
+    # Write atomically: fill a temp file in the same directory, then
+    # rename over entry.txt, so the grader never sees a partial line.
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as fh:
         fh.write(EXCUSE + "\n")
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp_path, path)
     return path
 
 
